@@ -9,6 +9,7 @@ from aiogram.types import BotCommand
 
 from bot.handlers.start import router
 from bot.handlers.phone import router as phone_router
+from bot.handlers.email import router as email_router
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,6 +27,7 @@ async def main():
     dp = Dispatcher()
     dp.include_router(router)
     dp.include_router(phone_router)
+    dp.include_router(email_router)
 
     async with Bot(token=token) as bot:
 

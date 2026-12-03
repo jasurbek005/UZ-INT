@@ -44,7 +44,7 @@ async def about_handler(callback: CallbackQuery):
 
 @router.callback_query(
     F.data.in_({
-        "email", "username",
+        "username",
         "ip", "domain", "url",
         "metadata", "threat", "reports"
     })
