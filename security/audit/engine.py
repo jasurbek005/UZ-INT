@@ -1,7 +1,7 @@
 import hashlib
 import hmac
 import json
-import re
+from security.policies.identifiers import valid_identifier
 
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
@@ -25,12 +25,7 @@ class AuditEngine:
 
     @staticmethod
     def _valid_identifier(value: str) -> bool:
-        return (
-            isinstance(value, str)
-            and re.fullmatch(
-                r"[A-Za-z0-9_.-]{1,128}", value
-            ) is not None
-        )
+        return valid_identifier(value)
 
     @staticmethod
     def _calculate_hash(record: AuditRecord) -> str:

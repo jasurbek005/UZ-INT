@@ -6,14 +6,62 @@ from core.authorization.models import (
     Permission,
 )
 
+from security.policies.identifiers import valid_identifier
+
 
 class AuthorizationEngine:
 
     def __init__(
         self,
-        grants: tuple[AuthorizationGrant, ...] = ()
+        grants: tuple[AuthorizationGrant, ...] = (),
     ):
-        self._grants = tuple(grants)
+        self._grants = tuple(
+            grant
+            for grant in grants
+            if self._valid_grant(grant)
+        )
+
+    @staticmethod
+    def _valid_grant(grant: object) -> bool:
+
+        if type(grant) is not AuthorizationGrant:
+            return False
+
+        if not valid_identifier(grant.principal_id):
+            return False
+
+        if not valid_identifier(grant.asset_id):
+            return False
+
+        if type(grant.permissions) is not frozenset:
+            return False
+
+        if not grant.permissions:
+            return False
+
+        if not all(
+            isinstance(item, Permission)
+            for item in grant.permissions
+        ):
+            return False
+
+        if type(grant.expires_at) is not datetime:
+            return False
+
+        try:
+            if grant.expires_at.utcoffset() is None:
+                return False
+
+            grant.expires_at.astimezone(timezone.utc)
+
+        except (TypeError, ValueError, OverflowError):
+            return False
+
+        return True
+
+    @staticmethod
+    def _now() -> datetime:
+        return datetime.now(timezone.utc)
 
     def authorize(
         self,
@@ -22,24 +70,24 @@ class AuthorizationEngine:
         permission: Permission,
     ) -> AuthorizationDecision:
 
-        if not isinstance(principal_id, str):
-            return AuthorizationDecision(False, "INVALID_PRINCIPAL")
+        if not valid_identifier(principal_id):
+            return AuthorizationDecision(
+                False, "INVALID_PRINCIPAL"
+            )
 
-        if not isinstance(asset_id, str):
-            return AuthorizationDecision(False, "INVALID_ASSET")
-
-        if not principal_id.strip() or not asset_id.strip():
-            return AuthorizationDecision(False, "INVALID_INPUT")
+        if not valid_identifier(asset_id):
+            return AuthorizationDecision(
+                False, "INVALID_ASSET"
+            )
 
         if not isinstance(permission, Permission):
-            return AuthorizationDecision(False, "INVALID_PERMISSION")
+            return AuthorizationDecision(
+                False, "INVALID_PERMISSION"
+            )
 
-        now = datetime.now(timezone.utc)
+        now = self._now()
 
         for grant in self._grants:
-
-            if not isinstance(grant, AuthorizationGrant):
-                continue
 
             if grant.principal_id != principal_id:
                 continue
@@ -47,33 +95,24 @@ class AuthorizationEngine:
             if grant.asset_id != asset_id:
                 continue
 
-            if not isinstance(grant.expires_at, datetime):
-                continue
+            try:
+                expires_at = grant.expires_at.astimezone(
+                    timezone.utc
+                )
 
-            if grant.expires_at.utcoffset() is None:
-                continue
+                if expires_at <= now:
+                    continue
 
-            if grant.expires_at <= now:
-                continue
-
-            if not isinstance(grant.permissions, frozenset):
-                continue
-
-            if not all(
-                isinstance(item, Permission)
-                for item in grant.permissions
-            ):
+            except (TypeError, ValueError, OverflowError):
                 continue
 
             if permission not in grant.permissions:
                 continue
 
             return AuthorizationDecision(
-                True,
-                "AUTHORIZED"
+                True, "AUTHORIZED"
             )
 
         return AuthorizationDecision(
-            False,
-            "NO_VALID_GRANT"
+            False, "NO_VALID_GRANT"
         )

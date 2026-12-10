@@ -1,3 +1,5 @@
+from security.policies.identifiers import valid_identifier
+
 from dataclasses import dataclass
 from enum import Enum
 
@@ -27,6 +29,9 @@ class Asset:
     environment: str = "laboratory"
 
     def __post_init__(self):
+        if not valid_identifier(self.asset_id):
+            raise ValueError("Invalid asset ID")
+
         for value in (
             self.asset_id,
             self.name,
