@@ -232,3 +232,30 @@ def test_report_contains_no_raw_evidence(system):
 
     assert "content" not in payload
     assert "content" not in json.dumps(payload)
+
+
+def test_duplicate_configuration_keys_denied(system):
+    _, evidence, _, reporting = system
+
+    original = config_bytes().rstrip()
+
+    field = RULES[0].field
+
+    duplicate = (
+        original[:-1]
+        + b', '
+        + json.dumps(field).encode()
+        + b': false}'
+    )
+
+    record = evidence.import_evidence(
+        "analyst",
+        "lab-01",
+        EvidenceType.CONFIGURATION,
+        duplicate,
+    )
+
+    with pytest.raises(ValueError):
+        reporting.generate(
+            "analyst", record.evidence_id
+        )

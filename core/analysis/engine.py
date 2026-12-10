@@ -1,4 +1,4 @@
-import json
+from core.analysis.strict_json import parse_strict_json
 
 from core.analysis.models import Finding
 from core.analysis.rules import RULES
@@ -29,9 +29,7 @@ class SecurityAnalysisEngine:
             raise ValueError("Unsupported evidence type")
 
         try:
-            configuration = json.loads(
-                evidence.content.decode("utf-8")
-            )
+            configuration = parse_strict_json(evidence.content)
         except (
             UnicodeDecodeError,
             ValueError,
