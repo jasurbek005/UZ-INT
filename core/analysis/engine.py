@@ -3,13 +3,45 @@ from core.analysis.strict_json import parse_strict_json
 from core.analysis.models import Finding
 from core.analysis.rules import RULES
 from core.evidence.engine import EvidenceEngine
-from core.evidence.models import EvidenceType
+from core.evidence.models import Evidence, EvidenceType
+from security.audit.engine import AuditEngine
+from security.audit.models import AuditAction, AuditOutcome
+from security.audit.integration import AuditUnavailableError
+from security.policies.identifiers import valid_identifier
 
 
 class SecurityAnalysisEngine:
 
-    def __init__(self, evidence_engine: EvidenceEngine):
+    UNRESOLVED_ASSET = "unresolved-asset"
+
+    def __init__(
+        self,
+        evidence_engine: EvidenceEngine,
+        *,
+        audit: AuditEngine | None = None,
+    ):
         self._evidence_engine = evidence_engine
+
+        if audit is not None and type(audit) is not AuditEngine:
+            raise ValueError("Invalid audit engine")
+
+        self._audit = audit
+
+    def _record_analysis(self, principal_id, asset_id, outcome):
+        if self._audit is None:
+            return
+
+        try:
+            self._audit.append(
+                principal_id,
+                asset_id,
+                AuditAction.ANALYZE_EVIDENCE,
+                outcome,
+            )
+        except Exception as exc:
+            raise AuditUnavailableError(
+                "Analysis audit recording failed"
+            ) from exc
 
     def analyze_configuration(
         self,
@@ -17,13 +49,49 @@ class SecurityAnalysisEngine:
         evidence_id: str,
     ) -> tuple[Finding, ...]:
 
-        evidence = self._evidence_engine.get_evidence(
-            principal_id,
-            evidence_id,
+        if self._audit is not None:
+            if not valid_identifier(principal_id):
+                raise ValueError("Invalid principal ID")
+
+        asset_id = self.UNRESOLVED_ASSET
+
+        try:
+            evidence = self._evidence_engine.get_evidence(
+                principal_id,
+                evidence_id,
+            )
+
+            if evidence is None:
+                raise PermissionError("Evidence unavailable")
+
+            asset_id = evidence.asset_id
+            findings = self._analyze_evidence(evidence)
+
+        except AuditUnavailableError:
+            raise
+
+        except PermissionError:
+            self._record_analysis(
+                principal_id, asset_id, AuditOutcome.DENIED
+            )
+            raise
+
+        except Exception:
+            self._record_analysis(
+                principal_id, asset_id, AuditOutcome.FAILURE
+            )
+            raise
+
+        self._record_analysis(
+            principal_id, asset_id, AuditOutcome.SUCCESS
         )
 
-        if evidence is None:
-            raise PermissionError("Evidence unavailable")
+        return findings
+
+    def _analyze_evidence(
+        self,
+        evidence: Evidence,
+    ) -> tuple[Finding, ...]:
 
         if evidence.evidence_type != EvidenceType.CONFIGURATION:
             raise ValueError("Unsupported evidence type")
