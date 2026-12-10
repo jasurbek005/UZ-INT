@@ -11,6 +11,9 @@ from core.authorization.engine import AuthorizationEngine
 from core.authorization.models import Permission
 from core.inventory.engine import AssetInventory
 from security.policies.identifiers import valid_identifier
+from security.audit.engine import AuditEngine
+from security.audit.models import AuditAction, AuditOutcome
+from security.audit.integration import AuditUnavailableError
 
 
 class EvidenceEngine:
@@ -22,11 +25,18 @@ class EvidenceEngine:
         self,
         authorization: AuthorizationEngine,
         inventory: AssetInventory,
+        *,
+        audit: AuditEngine | None = None,
     ):
         self._authorization = authorization
         self._inventory = inventory
         self._records: dict[str, Evidence] = {}
         self._lock = Lock()
+
+        if audit is not None and type(audit) is not AuditEngine:
+            raise ValueError("Invalid audit engine")
+
+        self._audit = audit
 
     @staticmethod
     def _valid_evidence_id(value: object) -> bool:
@@ -39,7 +49,66 @@ class EvidenceEngine:
         except (ValueError, TypeError, AttributeError):
             return False
 
+    def _record_import(
+        self,
+        principal_id: str,
+        asset_id: str,
+        outcome: AuditOutcome,
+    ) -> None:
+        if self._audit is None:
+            return
+
+        try:
+            self._audit.append(
+                principal_id,
+                asset_id,
+                AuditAction.IMPORT_EVIDENCE,
+                outcome,
+            )
+        except Exception as exc:
+            raise AuditUnavailableError(
+                "Evidence audit recording failed"
+            ) from exc
+
     def import_evidence(
+        self,
+        principal_id: str,
+        asset_id: str,
+        evidence_type: EvidenceType,
+        content: bytes,
+    ) -> Evidence:
+
+        if self._audit is not None:
+            if not valid_identifier(principal_id):
+                raise ValueError("Invalid principal ID")
+            if not valid_identifier(asset_id):
+                raise ValueError("Invalid asset ID")
+
+        try:
+            return self._import_evidence(
+                principal_id,
+                asset_id,
+                evidence_type,
+                content,
+            )
+        except AuditUnavailableError:
+            raise
+        except PermissionError:
+            self._record_import(
+                principal_id,
+                asset_id,
+                AuditOutcome.DENIED,
+            )
+            raise
+        except Exception:
+            self._record_import(
+                principal_id,
+                asset_id,
+                AuditOutcome.FAILURE,
+            )
+            raise
+
+    def _import_evidence(
         self,
         principal_id: str,
         asset_id: str,
@@ -112,6 +181,16 @@ class EvidenceEngine:
             )
 
             self._records[evidence_id] = evidence
+
+            try:
+                self._record_import(
+                    principal_id,
+                    asset_id,
+                    AuditOutcome.SUCCESS,
+                )
+            except BaseException:
+                del self._records[evidence_id]
+                raise
 
             return evidence
 
