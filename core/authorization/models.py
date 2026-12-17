@@ -8,6 +8,7 @@ class Permission(str, Enum):
     IMPORT_EVIDENCE = "import_evidence"
     ANALYZE_EVIDENCE = "analyze_evidence"
     GENERATE_REPORT = "generate_report"
+    QUERY_BREACH = "query_breach"
 
 
 @dataclass(frozen=True, slots=True)

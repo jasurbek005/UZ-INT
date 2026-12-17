@@ -16,6 +16,7 @@ class AuditAction(str, Enum):
     SOURCE_REVOCATION = "source_revocation"
     SOURCE_OFFLINE_USE = "source_offline_use"
     SOURCE_AUTHORIZATION = "source_authorization"
+    BREACH_QUERY = "breach_query"
 
 
 class AuditOutcome(str, Enum):
