@@ -113,7 +113,10 @@ transport availability only.
 The production transport connector has
 not yet been implemented.
 
-The source registry has not been implemented.
+The offline source registry and audited authorization
+adapter have been implemented and tested.
+Production service enforcement and external provider
+activation remain pending.
 
 The offline sandbox remains a prototype.
 

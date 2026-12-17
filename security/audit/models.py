@@ -10,6 +10,13 @@ class AuditAction(str, Enum):
     ASSESS_RISK = "assess_risk"
     GENERATE_REPORT = "generate_report"
 
+    SOURCE_VIEW = "source_view"
+    SOURCE_APPROVAL = "source_approval"
+    SOURCE_SUSPENSION = "source_suspension"
+    SOURCE_REVOCATION = "source_revocation"
+    SOURCE_OFFLINE_USE = "source_offline_use"
+    SOURCE_AUTHORIZATION = "source_authorization"
+
 
 class AuditOutcome(str, Enum):
     SUCCESS = "success"
