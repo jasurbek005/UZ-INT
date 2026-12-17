@@ -1,40 +1,65 @@
 # SHERLOCK | UZ-INT
 
-### Cyber Intelligence & Security Research Platform
+### Kiberrazvedka va axborot xavfsizligi tadqiqot platformasi
 
 ![Python](https://img.shields.io/badge/Python-3.14-blue)
 ![Aiogram](https://img.shields.io/badge/Aiogram-3.34-blue)
-![Tests](https://img.shields.io/badge/Tests-355%20passed-brightgreen)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
+![Testlar](https://img.shields.io/badge/Testlar-355%20PASS-brightgreen)
+![Holati](https://img.shields.io/badge/Holati-Rivojlantirilmoqda-orange)
 
-## Overview
+## Loyiha haqida
 
-SHERLOCK is a Python-based Telegram bot and security
-research platform designed for authorized OSINT,
-technical metadata analysis and defensive security assessment.
+SHERLOCK — ochiq manbalar asosida axborot tahlili,
+kiberrazvedka, texnik ma'lumotlarni o'rganish va
+axborot tizimlari xavfsizligini baholash uchun
+Python dasturlash tilida ishlab chiqilayotgan platforma.
 
-## Implemented Features
+Loyiha Telegram bot va mustaqil xavfsizlik
+tahlili modullaridan tashkil topgan.
 
-| Component | Status |
+## Loyihaning maqsadi
+
+- Ochiq manbalardan texnik ma'lumotlarni tahlil qilish.
+- Axborot tizimlaridagi xavfsizlik muammolarini aniqlash.
+- Xavflarni baholash va tasniflash.
+- Raqamli dalillarning yaxlitligini tekshirish.
+- Xavfsizlik hodisalarini audit qilish.
+- Tahliliy hisobotlarni shakllantirish.
+
+## Platforma imkoniyatlari
+
+| Modul | Holati |
 |---|---|
-| Phone Metadata Analysis | Implemented |
-| Email Intelligence | Implemented |
-| DNS Security Analysis | Implemented |
-| Authorization Engine | Implemented |
-| Asset Inventory | Implemented |
-| Evidence Integrity | Implemented |
-| Configuration Analysis | Implemented |
-| Risk Assessment | Implemented |
-| Audit Hash Chain | Implemented |
-| Security Reporting | Implemented |
-| Consent Data Models | Implemented |
-| Contact Tags | In Development |
-| Phone Reputation | Planned |
+| Telefon raqami metama'lumotlari tahlili | Tayyor |
+| Elektron pochta tahlili | Tayyor |
+| DNS xavfsizligi tahlili | Tayyor |
+| Avtorizatsiya tizimi | Tayyor |
+| Axborot aktivlari inventarizatsiyasi | Tayyor |
+| Raqamli dalillar yaxlitligi | Tayyor |
+| Xavfsizlik konfiguratsiyasi tahlili | Tayyor |
+| Xavflarni baholash | Tayyor |
+| Xesh zanjiriga asoslangan audit | Tayyor |
+| Xavfsizlik hisobotlari | Tayyor |
+| Rozilik ma'lumotlari modellari | Tayyor |
+| Rozilik asosidagi kontakt teglari | Ishlab chiqilmoqda |
+| Telefon raqami reputatsiyasi | Rejalashtirilgan |
 
-Security engine components are currently backend modules.
-Full Telegram integration is under development.
+Xavfsizlik modullari hozircha backend darajasida
+ishlaydi. Telegram bot bilan to'liq integratsiya
+qilish ishlari davom etmoqda.
 
-## Technology Stack
+## Xavfsizlik arxitekturasi
+
+- Standart holatda ruxsatni rad etish (Deny-by-default).
+- SHA-256 orqali dalillar yaxlitligini tekshirish.
+- Xesh zanjiriga asoslangan audit jurnallari.
+- Audit xatolarida operatsiyani bloklash (Fail-closed).
+- JSON ma'lumotlarini qat'iy tekshirish.
+- Parallel operatsiyalar xavfsizligini tekshirish.
+- Foydalanuvchi roziligiga asoslangan maxfiylik.
+- Maxfiy kalitlar va tokenlarni himoyalash.
+
+## Foydalanilgan texnologiyalar
 
 - Python
 - Aiogram
@@ -43,60 +68,54 @@ Full Telegram integration is under development.
 - Pydantic
 - DNSPython
 - Pytest
-- Git and GitHub
+- Git va GitHub
+- Gitleaks
 
-## Security Architecture
-
-- Deny-by-default authorization
-- SHA-256 evidence integrity verification
-- Hash-chained audit records
-- Fail-closed audit integration
-- Strict JSON validation
-- Concurrent operation testing
-- Consent-based privacy architecture
-
-## Project Structure
+## Loyiha tuzilishi
 
     UZ-INT/
-    ├── bot/
-    ├── modules/
-    ├── core/
-    ├── security/
-    ├── database/
-    ├── reports/
-    ├── tests/
-    └── docs/
+    ├── bot/          Telegram bot
+    ├── modules/      Tahlil modullari
+    ├── core/         Xavfsizlik yadrosi
+    ├── security/     Himoya va audit
+    ├── database/     Ma'lumotlar bazasi
+    ├── reports/      Hisobotlar
+    ├── tests/        Avtomatlashtirilgan testlar
+    └── docs/         Texnik hujjatlar
 
-## Testing
+## Test va xavfsizlik natijalari
 
-Latest verified development checkpoint:
+Oxirgi tasdiqlangan ishlab chiqish bosqichi:
 
-- 355 automated tests passed
-- Dependency checks passed
-- Regression checks passed
+- 355 ta avtomatlashtirilgan test muvaffaqiyatli.
+- Gitleaks tekshiruvida qolgan topilmalar: 0.
+- Bitta sun'iy test qiymati false positive sifatida tasdiqlangan.
+- GitHub bilan sinxronizatsiya muvaffaqiyatli.
+
+Testlarni ishga tushirish:
 
     python -m pytest -q
 
-## Privacy and Responsible Use
+## Maxfiylik va mas'uliyatli foydalanish
 
-This project is intended for authorized security research,
-educational laboratories and privacy-preserving analysis.
+Platforma qonuniy va ruxsat etilgan xavfsizlik
+tadqiqotlari, ta'lim laboratoriyalari hamda
+axborot tizimlarini himoyalash uchun mo'ljallangan.
 
-It does not support unauthorized access to private
-contact databases or leaked personal information.
+Shaxsiy ma'lumotlardan ruxsatsiz foydalanish,
+maxfiy kontakt bazalarini yig'ish va noqonuniy
+ma'lumotlar manbalaridan foydalanish ko'zda tutilmagan.
 
-Never commit API tokens or private credentials.
+## Loyihaning rivojlanish holati
 
-## Development Status
+Loyiha faol rivojlantirilmoqda.
 
-Active research and development.
+Asosiy main branchda Telegram botning dastlabki
+versiyasi joylashgan. Kengaytirilgan xavfsizlik
+modullari alohida development branchlarda saqlanadi.
 
-The main branch contains the initial Telegram bot.
-Advanced security components are maintained in
-development branches.
-
-## Author
+## Muallif
 
 Jasurbek Hasanov
 
-Information Security and Cybersecurity Research
+Axborot xavfsizligi va kiberxavfsizlik tadqiqotlari.
