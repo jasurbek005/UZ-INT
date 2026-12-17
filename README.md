@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.14-blue)
 ![Aiogram](https://img.shields.io/badge/Aiogram-3.34-blue)
-![Testlar](https://img.shields.io/badge/Testlar-355%20PASS-brightgreen)
+![Testlar](https://img.shields.io/badge/Testlar-556%20PASS-brightgreen)
 ![Holati](https://img.shields.io/badge/Holati-Rivojlantirilmoqda-orange)
 
 ## Loyiha haqida
@@ -87,7 +87,7 @@ qilish ishlari davom etmoqda.
 
 Oxirgi tasdiqlangan ishlab chiqish bosqichi:
 
-- 355 ta avtomatlashtirilgan test muvaffaqiyatli.
+- 556 ta avtomatlashtirilgan test muvaffaqiyatli.
 - Gitleaks tekshiruvida qolgan topilmalar: 0.
 - Bitta sun'iy test qiymati false positive sifatida tasdiqlangan.
 - GitHub bilan sinxronizatsiya muvaffaqiyatli.
